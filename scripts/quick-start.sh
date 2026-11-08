@@ -25,7 +25,6 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
-PURPLE='\033[0;35m'
 CYAN='\033[0;36m'
 NC='\033[0m' # No Color
 
@@ -72,7 +71,7 @@ check_command() {
 
 pause() {
     echo ""
-    read -p "Presioná Enter para continuar..."
+    read -r -p "Presioná Enter para continuar..."
 }
 
 # Banner inicial
@@ -151,7 +150,7 @@ print_step "Verificando si OpenClaw ya está instalado..."
 if check_command openclaw; then
     OC_VERSION=$(openclaw --version 2>&1 | head -1)
     print_warning "OpenClaw ya está instalado: $OC_VERSION"
-    read -p "¿Querés actualizarlo? (y/n): " UPDATE
+    read -r -p "¿Querés actualizarlo? (y/n): " UPDATE
     if [[ $UPDATE =~ ^[Yy]$ ]]; then
         print_step "Actualizando OpenClaw..."
         $PM update -g openclaw
@@ -181,7 +180,7 @@ echo "  - Workspace inicial"
 echo "  - Variables de entorno"
 echo "  - Daemon de inicio automático"
 echo ""
-read -p "¿Continuar con el onboarding? (y/n): " ONBOARD
+read -r -p "¿Continuar con el onboarding? (y/n): " ONBOARD
 if [[ $ONBOARD =~ ^[Yy]$ ]]; then
     openclaw onboard --install-daemon
     print_success "Onboarding completado"
@@ -215,7 +214,7 @@ echo "   - MiniMax M2.7, M2.5"
 echo "   - Bueno para tareas diarias y coding"
 echo ""
 
-read -p "¿Tenés API keys configuradas? (y/n): " HAVE_KEYS
+read -r -p "¿Tenés API keys configuradas? (y/n): " HAVE_KEYS
 if [[ $HAVE_KEYS =~ ^[Yy]$ ]]; then
     print_success "Saltando configuración de APIs (ya están configuradas)"
 else
@@ -243,14 +242,16 @@ echo "  ⚪ summarize        - Resumir URLs/transcripts"
 echo "  ⚪ healthcheck      - Hardening de seguridad"
 echo ""
 
-read -p "¿Instalar openclaw-ops y skill-vetter? (y/n): " INSTALL_SKILLS
+read -r -p "¿Instalar openclaw-ops y skill-vetter? (y/n): " INSTALL_SKILLS
 if [[ $INSTALL_SKILLS =~ ^[Yy]$ ]]; then
     print_step "Clonando openclaw-ops..."
     git clone https://github.com/cathrynlavery/openclaw-ops.git ~/.openclaw/skills/openclaw-ops 2>/dev/null || print_warning "openclaw-ops ya existe"
     print_success "openclaw-ops instalado"
     
     print_step "Ejecutando heal.sh para verificar estado..."
-    cd ~/.openclaw/skills/openclaw-ops && bash scripts/heal.sh 2>&1 | tail -5 || print_warning "heal.sh encontró problemas (revisar logs)"
+    if ! ( cd ~/.openclaw/skills/openclaw-ops && bash scripts/heal.sh 2>&1 | tail -5; exit "${PIPESTATUS[0]}" ); then
+        print_warning "heal.sh encontró problemas (revisar logs)"
+    fi
     
     # Volver al directorio original
     cd - > /dev/null
@@ -275,7 +276,7 @@ echo ""
 
 if [[ "$(uname)" == "Darwin" ]]; then
     print_info "macOS detectado - puede instalarse como LaunchAgent"
-    read -p "¿Instalar watchdog como LaunchAgent? (y/n): " INSTALL_WD
+    read -r -p "¿Instalar watchdog como LaunchAgent? (y/n): " INSTALL_WD
     if [[ $INSTALL_WD =~ ^[Yy]$ ]]; then
         cd ~/.openclaw/skills/openclaw-ops
         bash scripts/watchdog-install.sh
@@ -317,7 +318,11 @@ openclaw gateway status 2>&1 | head -10 || print_warning "No se pudo obtener est
 
 echo ""
 print_step "Skills instalados..."
-ls -1 ~/.openclaw/skills/ 2>/dev/null | head -10 || print_warning "No se pudo listar skills"
+if [ -d ~/.openclaw/skills ]; then
+    find ~/.openclaw/skills -mindepth 1 -maxdepth 1 -printf '%f\n' | head -10
+else
+    print_warning "No se pudo listar skills"
+fi
 
 echo ""
 print_step "Canales configurados..."
