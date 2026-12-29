@@ -1,3 +1,5 @@
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+
 # 🦞 OpenClaw 0 → 100%
 
 **Guía completa para llevar tu setup de OpenClaw de cero a producción.**
@@ -177,7 +179,7 @@ Usá esta checklist para trackear tu progreso:
 
 ## 📄 Licencia
 
-MIT License - Sentite libre de usar, modificar y distribuir.
+MITNC-1.1 (MIT + No Capture) - Sentite libre de usar, modificar y distribuir, salvo las Excluded Parties que define la licencia (ver [LICENSE](LICENSE)).
 
 ---
 
